@@ -93,12 +93,25 @@
 
             <div class="mb-3">
                 <label class="form-label">Check-in Date</label>
-                <input type="date" name="checkIn" id="checkIn" class="form-control" th:min="${today}" th:value="${today}" required onchange="updatePrice()">
+                <input type="date" name="checkIn" id="checkIn" class="form-control" th:min="${today}" th:value="${today}" required onchange="updatePriceWithRedemption()">
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Check-out Date</label>
-                <input type="date" name="checkOut" id="checkOut" class="form-control" th:min="${tomorrow}" th:value="${tomorrow}" required onchange="updatePrice()">
+                <input type="date" name="checkOut" id="checkOut" class="form-control" th:min="${tomorrow}" th:value="${tomorrow}" required onchange="updatePriceWithRedemption()">
+            </div>
+
+            <div th:if="${customer.redeemablePoints > 0}"
+                 style="margin-bottom: 1rem; padding: 1rem; background: linear-gradient(135deg, rgba(201,155,58,0.10) 0%, rgba(201,155,58,0.02) 100%); border: 1px solid var(--border-gold); border-radius: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <span style="color: var(--gold2); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;">⭐ Redeem Points</span>
+                    <span style="color: var(--gold2); font-size: 0.85rem;">Available: <strong th:text="${customer.redeemablePoints}">0</strong></span>
+                </div>
+                <input type="number" name="pointsToRedeem" id="pointsRedeem"
+                       min="0" th:max="${customer.redeemablePoints}" value="0"
+                       class="form-control" placeholder="0"
+                       oninput="updatePriceWithRedemption()">
+                <small style="color: var(--slate); font-size: 0.75rem;">1 point = Rs. 1 discount. Tier never decreases when redeeming.</small>
             </div>
 
             <div class="price-preview">
@@ -115,20 +128,25 @@
 <script th:inline="javascript">
     const basePrice = /*[[${room.category != null ? room.category.basePrice : 0}]]*/ 0;
 
-    function updatePrice() {
+    function updatePriceWithRedemption() {
         const inDate = new Date(document.getElementById('checkIn').value);
         const outDate = new Date(document.getElementById('checkOut').value);
+        const redeemEl = document.getElementById('pointsRedeem');
+        const redeem = redeemEl ? parseInt(redeemEl.value) || 0 : 0;
+
         if (inDate && outDate && outDate > inDate) {
             const nights = Math.round((outDate - inDate) / (1000 * 60 * 60 * 24));
-            const estimate = nights * basePrice;
-            document.getElementById('estimate').textContent = 'Rs. ' + estimate.toFixed(2);
+            const estimate = (nights * basePrice) - redeem;
+            document.getElementById('estimate').textContent = 'Rs. ' + Math.max(0, estimate).toFixed(2);
             document.getElementById('nightCount').textContent = nights;
         } else {
             document.getElementById('estimate').textContent = 'Rs. 0';
             document.getElementById('nightCount').textContent = '0';
         }
     }
-    updatePrice();
+
+    function updatePrice() { updatePriceWithRedemption(); }
+    updatePriceWithRedemption();
 </script>
 
 </body>

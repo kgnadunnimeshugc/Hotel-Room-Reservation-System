@@ -422,4 +422,9 @@ select.status-select option {
         -webkit-text-fill-color: black !important;
         color: black !important;
     }
+
+    .tier-BRONZE   { background: rgba(180,120,60,0.15) !important; color: #cd9568 !important; border: 1px solid rgba(180,120,60,0.4) !important; }
+    .tier-SILVER   { background: rgba(192,192,192,0.10) !important; color: #c0c8d0 !important; border: 1px solid rgba(192,192,192,0.4) !important; }
+    .tier-GOLD     { background: rgba(201,155,58,0.18) !important; color: #e8c878 !important; border: 1px solid var(--border-gold) !important; }
+    .tier-PLATINUM { background: linear-gradient(135deg, rgba(232,200,120,0.20) 0%, rgba(167,139,250,0.20) 100%) !important; color: #f5e0a0 !important; border: 1px solid rgba(232,200,120,0.5) !important; }
 }

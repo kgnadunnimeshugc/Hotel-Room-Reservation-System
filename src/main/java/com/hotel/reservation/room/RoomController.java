@@ -4,6 +4,7 @@ import com.hotel.reservation.roomcategory.RoomCategoryService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/rooms")
@@ -69,8 +70,13 @@ public class RoomController {
     }
 
     @GetMapping("/delete/{id}")
-    public String delete(@PathVariable Long id) {
-        roomService.delete(id);
+    public String delete(@PathVariable Long id, RedirectAttributes redirectAttrs) {
+        try {
+            roomService.delete(id);
+            redirectAttrs.addFlashAttribute("successMessage", "Room deleted.");
+        } catch (IllegalArgumentException e) {
+            redirectAttrs.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/rooms";
     }
 

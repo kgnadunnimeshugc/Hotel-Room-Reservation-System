@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.hotel.reservation.person.CustomerService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,10 +20,14 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final RoomService roomService;
+    private final CustomerService customerService;
 
-    public ReservationController(ReservationService reservationService, RoomService roomService) {
+    public ReservationController(ReservationService reservationService,
+                                 RoomService roomService,
+                                 CustomerService customerService) {
         this.reservationService = reservationService;
         this.roomService = roomService;
+        this.customerService = customerService;
     }
 
     // Show available rooms for booking
@@ -49,31 +54,34 @@ public class ReservationController {
     // Show booking form for a specific room
     @GetMapping("/book/{roomId}")
     public String bookForm(@PathVariable Long roomId, HttpSession session, Model model) {
-        if (session.getAttribute("loggedInCustomer") == null) {
-            return "redirect:/login";
-        }
+        Customer customer = (Customer) session.getAttribute("loggedInCustomer");
+        if (customer == null) return "redirect:/login";
+
+        customer = customerService.getById(customer.getId());
         Room room = roomService.getById(roomId);
+
         model.addAttribute("room", room);
+        model.addAttribute("customer", customer);
         model.addAttribute("today", LocalDate.now().toString());
         model.addAttribute("tomorrow", LocalDate.now().plusDays(1).toString());
         model.addAttribute("existingBookings", reservationService.getActiveBookingsForRoom(roomId));
         return "booking/form";
     }
 
-    // Submit booking
     @PostMapping("/book")
     public String submitBooking(@RequestParam Long roomId,
                                 @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
                                 @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut,
+                                @RequestParam(defaultValue = "0") int pointsToRedeem,
                                 HttpSession session,
                                 RedirectAttributes redirectAttrs) {
         Customer customer = (Customer) session.getAttribute("loggedInCustomer");
-        if (customer == null) {
-            return "redirect:/login";
-        }
+        if (customer == null) return "redirect:/login";
 
         try {
-            Reservation reservation = reservationService.book(customer, roomId, checkIn, checkOut);
+            Customer fresh = customerService.getById(customer.getId());
+            Reservation reservation = reservationService.book(fresh, roomId, checkIn, checkOut, pointsToRedeem);
+            session.setAttribute("loggedInCustomer", fresh);
             redirectAttrs.addFlashAttribute("successMessage",
                     "Booking confirmed! Total: Rs. " + reservation.getTotalAmount());
             return "redirect:/booking/confirmation/" + reservation.getId();

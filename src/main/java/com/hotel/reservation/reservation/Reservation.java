@@ -39,6 +39,9 @@ public class Reservation {
     private String status = "PENDING";
 
     @Column(nullable = false)
+    private int pointsRedeemed = 0;
+
+    @Column(nullable = false)
     private LocalDate bookedOn;
 
     public Reservation() {
@@ -81,4 +84,7 @@ public class Reservation {
 
     public LocalDate getBookedOn() { return bookedOn; }
     public void setBookedOn(LocalDate bookedOn) { this.bookedOn = bookedOn; }
+
+    public int getPointsRedeemed() { return pointsRedeemed; }
+    public void setPointsRedeemed(int pointsRedeemed) { this.pointsRedeemed = pointsRedeemed; }
 }

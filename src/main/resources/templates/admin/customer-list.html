@@ -28,6 +28,10 @@
 
 <div class="container pb-5">
     <div class="content-card">
+        <div th:if="${successMessage}" style="padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 1rem; background: #d1fae5; color: #065f46;"
+             th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" style="padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 1rem; background: #fee2e2; color: #991b1b;"
+             th:text="${errorMessage}"></div>
         <div class="text-muted small mb-3" th:text="${customers.size() + ' registered customers'}">0</div>
 
         <table class="table">
@@ -38,7 +42,7 @@
                 <td th:text="${c.name}"></td>
                 <td th:text="${c.email}"></td>
                 <td th:text="${c.phone}"></td>
-                <td><span class="points-badge" th:text="${c.loyaltyPoints}">0</span></td>
+                <td><span class="points-badge" th:text="${c.lifetimePoints}">0</span></td>
                 <td class="text-end" th:if="${isAdmin}">
                     <a th:href="@{/admin/customers/delete/{id}(id=${c.id})}"
                        class="btn-del"

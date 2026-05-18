@@ -3,14 +3,17 @@ package com.hotel.reservation.room;
 import com.hotel.reservation.roomcategory.RoomCategory;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import com.hotel.reservation.reservation.ReservationRepository;
 
 @Service
 public class RoomService {
 
     private final RoomRepository repository;
+    private final ReservationRepository reservationRepository;
 
-    public RoomService(RoomRepository repository) {
+    public RoomService(RoomRepository repository,  ReservationRepository reservationRepository) {
         this.repository = repository;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<Room> getAll() {
@@ -27,6 +30,18 @@ public class RoomService {
     }
 
     public void delete(Long id) {
+        Room room = getById(id);
+
+        if (!reservationRepository.findActiveByRoom(room).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Cannot delete Room " + room.getRoomNumber() +
+                            " — it has active bookings. Wait until completion or cancel them first."
+            );
+        }
+
+        // Delete historical reservations for this room too
+        reservationRepository.deleteAll(reservationRepository.findByRoom(room));
+
         repository.deleteById(id);
     }
 

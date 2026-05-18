@@ -79,6 +79,19 @@
             <span class="info-value" style="color: #065f46; font-weight: 600;" th:text="${payment.status}">COMPLETED</span>
         </div>
 
+        <div style="margin: 1rem 0; padding: 0.8rem 1rem; background: linear-gradient(135deg, rgba(201,155,58,0.10) 0%, rgba(201,155,58,0.02) 100%); border: 1px solid var(--border-gold); border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--gold2); font-size: 0.85rem;">⭐ Loyalty Points Earned</span>
+            <span style="color: var(--gold2); font-weight: 700;"
+                  th:text="${'+' + (payment.amount / 100).intValue() + ' pts'}">+50 pts</span>
+        </div>
+
+        <div th:if="${payment.reservation.pointsRedeemed > 0}"
+             style="margin: 1rem 0; padding: 0.8rem 1rem; background: linear-gradient(135deg, rgba(62,207,130,0.10) 0%, rgba(62,207,130,0.02) 100%); border: 1px solid rgba(62,207,130,0.25); border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--green); font-size: 0.85rem;">⭐ Points Redeemed</span>
+            <span style="color: var(--green); font-weight: 700;"
+                  th:text="${'-' + payment.reservation.pointsRedeemed + ' pts'}">-100 pts</span>
+        </div>
+
         <div class="total-row">
             <span style="color: #065f46; font-weight: 500;">Amount Paid</span>
             <span class="total-amount" th:text="${'Rs. ' + payment.amount}">Rs. 0</span>

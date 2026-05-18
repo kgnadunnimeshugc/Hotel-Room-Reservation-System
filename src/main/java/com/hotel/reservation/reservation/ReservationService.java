@@ -32,8 +32,7 @@ public class ReservationService {
         return repository.findByCustomerOrderByBookedOnDesc(customer);
     }
 
-    public Reservation book(Customer customer, Long roomId, LocalDate checkIn, LocalDate checkOut) {
-        // Validation: dates make sense
+    public Reservation book(Customer customer, Long roomId, LocalDate checkIn, LocalDate checkOut, int pointsToRedeem) {
         if (checkIn == null || checkOut == null) {
             throw new IllegalArgumentException("Both check-in and check-out dates are required.");
         }
@@ -46,7 +45,6 @@ public class ReservationService {
 
         Room room = roomService.getById(roomId);
 
-        // Validation: no conflicts with existing bookings
         List<Reservation> conflicts = repository.findConflictingReservations(roomId, checkIn, checkOut);
         if (!conflicts.isEmpty()) {
             throw new IllegalArgumentException(
@@ -54,14 +52,25 @@ public class ReservationService {
             );
         }
 
-        // Create the reservation
         Reservation reservation = new Reservation();
         reservation.setCustomer(customer);
         reservation.setRoom(room);
         reservation.setCheckIn(checkIn);
         reservation.setCheckOut(checkOut);
         reservation.setStatus("PENDING");
-        reservation.calculateTotal();   // <-- polymorphic call here
+        reservation.calculateTotal();
+
+        if (pointsToRedeem > 0) {
+            if (pointsToRedeem > customer.getRedeemablePoints()) {
+                throw new IllegalArgumentException("You don't have enough redeemable points.");
+            }
+            if (pointsToRedeem > reservation.getTotalAmount()) {
+                throw new IllegalArgumentException("Cannot redeem more points than the booking total.");
+            }
+            customer.redeemPoints(pointsToRedeem);
+            reservation.setTotalAmount(reservation.getTotalAmount() - pointsToRedeem);
+            reservation.setPointsRedeemed(pointsToRedeem);
+        }
 
         return repository.save(reservation);
     }

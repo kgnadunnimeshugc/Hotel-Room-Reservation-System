@@ -1,5 +1,7 @@
 package com.hotel.reservation.payment;
 
+import com.hotel.reservation.person.Customer;
+import com.hotel.reservation.person.CustomerService;
 import com.hotel.reservation.reservation.Reservation;
 import com.hotel.reservation.reservation.ReservationService;
 import org.springframework.stereotype.Service;
@@ -10,10 +12,14 @@ public class PaymentService {
 
     private final PaymentRepository repository;
     private final ReservationService reservationService;
+    private final CustomerService customerService;
 
-    public PaymentService(PaymentRepository repository, ReservationService reservationService) {
+    public PaymentService(PaymentRepository repository,
+                          ReservationService reservationService,
+                          CustomerService customerService) {
         this.repository = repository;
         this.reservationService = reservationService;
+        this.customerService = customerService;
     }
 
     public List<Payment> getAll() {
@@ -48,8 +54,8 @@ public class PaymentService {
         }
 
         Payment saved = repository.save(payment);
-        // Auto-confirm the reservation now that it's paid
         reservationService.updateStatus(reservationId, "CONFIRMED");
+        awardLoyaltyPoints(reservation);
         return saved;
     }
 
@@ -72,6 +78,7 @@ public class PaymentService {
 
         Payment saved = repository.save(payment);
         reservationService.updateStatus(reservationId, "CONFIRMED");
+        awardLoyaltyPoints(reservation);
         return saved;
     }
 
@@ -82,5 +89,12 @@ public class PaymentService {
         if ("CANCELLED".equals(reservation.getStatus())) {
             throw new IllegalArgumentException("Cannot pay for a cancelled reservation.");
         }
+    }
+
+    private void awardLoyaltyPoints(Reservation reservation) {
+        Customer customer = reservation.getCustomer();
+        int pointsEarned = (int) (reservation.getTotalAmount() / 100);
+        customer.earnPoints(pointsEarned);
+        customerService.save(customer);
     }
 }

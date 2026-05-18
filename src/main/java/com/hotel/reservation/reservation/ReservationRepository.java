@@ -15,6 +15,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByRoom(Room room);
 
+    List<Reservation> findByCustomer(Customer customer);
+
     // Custom JPQL — finds reservations that overlap with a given date range
     @Query("""
         SELECT r FROM Reservation r 
@@ -28,4 +30,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("checkIn") LocalDate checkIn,
             @Param("checkOut") LocalDate checkOut
     );
+
+    @Query("SELECT r FROM Reservation r WHERE r.customer = :customer AND r.status NOT IN ('COMPLETED', 'CANCELLED')")
+    List<Reservation> findActiveByCustomer(@Param("customer") Customer customer);
+
+    @Query("SELECT r FROM Reservation r WHERE r.room = :room AND r.status NOT IN ('COMPLETED', 'CANCELLED')")
+    List<Reservation> findActiveByRoom(@Param("room") Room room);
 }

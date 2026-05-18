@@ -120,9 +120,14 @@ public class AdminController {
     }
 
     @GetMapping("/customers/delete/{id}")
-    public String deleteCustomer(@PathVariable Long id, HttpSession session) {
+    public String deleteCustomer(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttrs) {
         if (!isAdmin(session)) return "redirect:/admin/login";
-        customerService.delete(id);
+        try {
+            customerService.delete(id);
+            redirectAttrs.addFlashAttribute("successMessage", "Customer deleted.");
+        } catch (IllegalArgumentException e) {
+            redirectAttrs.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/admin/customers";
     }
 
