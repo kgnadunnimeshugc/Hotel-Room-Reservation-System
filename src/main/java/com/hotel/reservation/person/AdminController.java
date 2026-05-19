@@ -166,4 +166,30 @@ public class AdminController {
         Staff staff = (Staff) session.getAttribute("loggedInStaff");
         return staff != null && "ADMIN".equals(staff.getRole());
     }
+
+    @GetMapping("/staff/edit/{id}")
+    public String editStaffForm(@PathVariable Long id, HttpSession session, Model model) {
+        if (!isAdmin(session)) return "redirect:/admin/login";
+        Staff staff = staffService.getById(id);
+        model.addAttribute("staffMember", staff);
+        return "admin/staff-edit";
+    }
+
+    @PostMapping("/staff/update")
+    public String updateStaff(@RequestParam Long id,
+                              @RequestParam String name,
+                              @RequestParam String phone,
+                              @RequestParam String position,
+                              @RequestParam double salary,
+                              HttpSession session,
+                              RedirectAttributes redirectAttrs) {
+        if (!isAdmin(session)) return "redirect:/admin/login";
+        try {
+            staffService.updateStaff(id, name, phone, position, salary);
+            redirectAttrs.addFlashAttribute("successMessage", "Staff updated successfully.");
+        } catch (IllegalArgumentException e) {
+            redirectAttrs.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/staff";
+    }
 }

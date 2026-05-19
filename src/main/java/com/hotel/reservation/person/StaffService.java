@@ -48,6 +48,21 @@ public class StaffService {
         return Optional.empty();
     }
 
+    public Staff updateStaff(Long id, String name, String phone, String position, double salary) {
+        Staff staff = staffRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Staff not found."));
+        staff.setName(name);
+        staff.setPhone(phone);
+        staff.setPosition(position);
+        staff.setSalary(salary);
+        return staffRepository.save(staff);
+    }
+
+    public Staff getById(Long id) {
+        return staffRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Staff not found."));
+    }
+
     public Optional<Admin> findAdminByEmail(String email) {
         return adminRepository.findByEmail(email);
     }
